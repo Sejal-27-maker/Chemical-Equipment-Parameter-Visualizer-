@@ -1,0 +1,32 @@
+Equipment Name,Type,Flowrate,Pressure,Temperature
+Pump-001,Pump,150.5,3.2,45.0
+Pump-002,Pump,145.8,3.5,47.5
+Pump-003,Pump,152.3,3.1,44.2
+Reactor-001,Reactor,75.0,5.5,120.0
+Reactor-002,Reactor,80.2,5.8,125.5
+Reactor-003,Reactor,72.5,5.2,118.0
+Heat-Exchanger-001,Heat Exchanger,200.0,2.8,85.0
+Heat-Exchanger-002,Heat Exchanger,195.5,2.9,88.5
+Heat-Exchanger-003,Heat Exchanger,205.2,2.7,82.0
+Compressor-001,Compressor,300.5,8.5,65.0
+Compressor-002,Compressor,295.8,8.2,62.5
+Compressor-003,Compressor,310.0,8.8,68.0
+Distillation-Column-001,Distillation Column,180.0,4.2,150.0
+Distillation-Column-002,Distillation Column,175.5,4.0,148.5
+Mixer-001,Mixer,120.0,2.0,35.0
+Mixer-002,Mixer,125.5,2.2,37.5
+Mixer-003,Mixer,118.0,1.9,33.0
+Separator-001,Separator,90.0,3.8,55.0
+Separator-002,Separator,95.5,4.0,58.5
+Separator-003,Separator,88.0,3.6,52.0
+Valve-001,Valve,50.0,6.0,40.0
+Valve-002,Valve,55.5,6.5,42.5
+Valve-003,Valve,48.0,5.8,38.0
+Tank-001,Tank,0.0,1.0,25.0
+Tank-002,Tank,0.0,1.2,28.0
+Filter-001,Filter,85.0,2.5,30.0
+Filter-002,Filter,82.5,2.3,28.5
+Boiler-001,Boiler,160.0,7.5,180.0
+Boiler-002,Boiler,165.5,7.8,185.0
+Condenser-001,Condenser,140.0,3.0,15.0
+Condenser-002,Condenser,145.5,3.2,12.5
