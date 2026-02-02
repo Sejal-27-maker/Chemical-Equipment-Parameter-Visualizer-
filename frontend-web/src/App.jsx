@@ -8,7 +8,34 @@ import Dashboard from './components/Dashboard';
 // Auth Context
 const AuthContext = createContext(null);
 
+// Theme Context
+const ThemeContext = createContext(null);
+
 export const useAuth = () => useContext(AuthContext);
+export const useTheme = () => useContext(ThemeContext);
+
+// Theme Provider
+function ThemeProvider({ children }) {
+    const [theme, setTheme] = useState(() => {
+        const saved = localStorage.getItem('theme');
+        return saved || 'light';
+    });
+
+    useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    };
+
+    return (
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+            {children}
+        </ThemeContext.Provider>
+    );
+}
 
 function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
@@ -71,6 +98,7 @@ function ProtectedRoute({ children }) {
 // Navbar Component
 function Navbar() {
     const { user, logout } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
     const handleLogout = async () => {
@@ -85,15 +113,18 @@ function Navbar() {
             <div className="navbar-content">
                 <Link to="/" className="navbar-brand">
                     <div className="navbar-logo">⚗️</div>
-                    <span className="navbar-title">Chemical Equipment Visualizer</span>
+                    <span className="navbar-title">Equipment Visualizer</span>
                 </Link>
 
-                <ul className="navbar-nav">
-                    <li><Link to="/" className="nav-link">Dashboard</Link></li>
-                </ul>
-
                 <div className="navbar-user">
-                    <span className="user-info">👤 {user.username}</span>
+                    <button
+                        onClick={toggleTheme}
+                        className="theme-toggle"
+                        title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                    >
+                        {theme === 'light' ? '🌙' : '☀️'}
+                    </button>
+                    <span className="user-info">{user.username}</span>
                     <button onClick={handleLogout} className="btn btn-secondary btn-sm">
                         Logout
                     </button>
@@ -107,24 +138,26 @@ function Navbar() {
 function App() {
     return (
         <BrowserRouter>
-            <AuthProvider>
-                <div className="app-container">
-                    <Navbar />
-                    <Routes>
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route
-                            path="/"
-                            element={
-                                <ProtectedRoute>
-                                    <Dashboard />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                </div>
-            </AuthProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <div className="app-container">
+                        <Navbar />
+                        <Routes>
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route
+                                path="/"
+                                element={
+                                    <ProtectedRoute>
+                                        <Dashboard />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route path="*" element={<Navigate to="/" replace />} />
+                        </Routes>
+                    </div>
+                </AuthProvider>
+            </ThemeProvider>
         </BrowserRouter>
     );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { dataAPI } from '../services/api';
 import FileUpload from './FileUpload';
 import DataTable from './DataTable';
@@ -14,7 +14,6 @@ function Dashboard() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
-    // Fetch history on mount
     useEffect(() => {
         fetchHistory();
     }, []);
@@ -29,12 +28,12 @@ function Dashboard() {
     };
 
     const handleUploadSuccess = async (session) => {
-        setSuccess(`Successfully uploaded ${session.total_count} equipment records!`);
+        setSuccess(`Uploaded ${session.total_count} records!`);
         setCurrentSession(session);
         await fetchHistory();
         await loadSessionData(session.id);
         setActiveTab('data');
-        setTimeout(() => setSuccess(''), 5000);
+        setTimeout(() => setSuccess(''), 3000);
     };
 
     const loadSessionData = async (sessionId) => {
@@ -46,7 +45,6 @@ function Dashboard() {
             setCurrentSession(response.data);
         } catch (err) {
             setError('Failed to load session data');
-            console.error('Error loading session:', err);
         } finally {
             setLoading(false);
         }
@@ -59,26 +57,22 @@ function Dashboard() {
 
     const handleDownloadReport = async () => {
         if (!currentSession) return;
-
         try {
             const response = await dataAPI.getReport(currentSession.id);
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `equipment_report_${currentSession.id}.pdf`);
+            link.setAttribute('download', `report_${currentSession.id}.pdf`);
             document.body.appendChild(link);
             link.click();
             link.remove();
-            window.URL.revokeObjectURL(url);
         } catch (err) {
             setError('Failed to download report');
-            console.error('Error downloading report:', err);
         }
     };
 
     const handleDeleteSession = async (sessionId) => {
-        if (!confirm('Are you sure you want to delete this session?')) return;
-
+        if (!confirm('Delete this session?')) return;
         try {
             await dataAPI.deleteSession(sessionId);
             await fetchHistory();
@@ -87,106 +81,98 @@ function Dashboard() {
                 setSessionData(null);
                 setActiveTab('upload');
             }
-            setSuccess('Session deleted successfully');
-            setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
             setError('Failed to delete session');
-            console.error('Error deleting session:', err);
         }
     };
 
     return (
-        <main className="main-content">
-            <div className="page-header">
-                <h1 className="page-title">Dashboard</h1>
-                <p className="page-subtitle">
-                    Upload CSV files to visualize and analyze chemical equipment parameters
-                </p>
+        <main className="dashboard">
+            {/* Header Row */}
+            <div className="dashboard-header">
+                <div>
+                    <h1 className="dashboard-title">Dashboard</h1>
+                </div>
+                <div className="tabs-inline">
+                    <button
+                        className={`tab-btn ${activeTab === 'upload' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('upload')}
+                    >
+                        📤 Upload
+                    </button>
+                    <button
+                        className={`tab-btn ${activeTab === 'data' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('data')}
+                        disabled={!sessionData}
+                    >
+                        📊 Data
+                    </button>
+                    <button
+                        className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('history')}
+                    >
+                        📜 History
+                    </button>
+                </div>
             </div>
 
-            {error && <div className="alert alert-error">{error}</div>}
-            {success && <div className="alert alert-success">{success}</div>}
+            {/* Alerts */}
+            {error && <div className="alert-inline error">{error}</div>}
+            {success && <div className="alert-inline success">{success}</div>}
 
-            {/* Tabs */}
-            <div className="tabs">
-                <button
-                    className={`tab ${activeTab === 'upload' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('upload')}
-                >
-                    📤 Upload
-                </button>
-                <button
-                    className={`tab ${activeTab === 'data' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('data')}
-                    disabled={!sessionData}
-                >
-                    📊 Data & Charts
-                </button>
-                <button
-                    className={`tab ${activeTab === 'history' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('history')}
-                >
-                    📜 History ({sessions.length})
-                </button>
-            </div>
-
-            {/* Tab Content */}
-            <div className="fade-in">
+            {/* Content Area */}
+            <div className="dashboard-content">
                 {activeTab === 'upload' && (
-                    <FileUpload onUploadSuccess={handleUploadSuccess} />
+                    <div className="content-center">
+                        <FileUpload onUploadSuccess={handleUploadSuccess} />
+                    </div>
                 )}
 
                 {activeTab === 'data' && (
                     <>
                         {loading ? (
-                            <div className="loading-container">
+                            <div className="content-center">
                                 <div className="spinner"></div>
-                                <p>Loading data...</p>
+                                <p>Loading...</p>
                             </div>
                         ) : sessionData ? (
-                            <>
-                                {/* Summary Stats */}
-                                <div className="stats-grid">
-                                    <div className="stat-card">
-                                        <div className="stat-icon blue">📦</div>
-                                        <div className="stat-value">{sessionData.total_count}</div>
-                                        <div className="stat-label">Total Equipment</div>
+                            <div className="data-layout">
+                                {/* Stats Row */}
+                                <div className="stats-row">
+                                    <div className="stat-mini">
+                                        <span className="stat-num">{sessionData.total_count}</span>
+                                        <span className="stat-lbl">Equipment</span>
                                     </div>
-                                    <div className="stat-card">
-                                        <div className="stat-icon purple">💨</div>
-                                        <div className="stat-value">{sessionData.avg_flowrate?.toFixed(1)}</div>
-                                        <div className="stat-label">Avg Flowrate</div>
+                                    <div className="stat-mini">
+                                        <span className="stat-num">{sessionData.avg_flowrate?.toFixed(1)}</span>
+                                        <span className="stat-lbl">Avg Flow</span>
                                     </div>
-                                    <div className="stat-card">
-                                        <div className="stat-icon green">📊</div>
-                                        <div className="stat-value">{sessionData.avg_pressure?.toFixed(1)}</div>
-                                        <div className="stat-label">Avg Pressure</div>
+                                    <div className="stat-mini">
+                                        <span className="stat-num">{sessionData.avg_pressure?.toFixed(1)}</span>
+                                        <span className="stat-lbl">Avg Pressure</span>
                                     </div>
-                                    <div className="stat-card">
-                                        <div className="stat-icon orange">🌡️</div>
-                                        <div className="stat-value">{sessionData.avg_temperature?.toFixed(1)}</div>
-                                        <div className="stat-label">Avg Temperature</div>
+                                    <div className="stat-mini">
+                                        <span className="stat-num">{sessionData.avg_temperature?.toFixed(1)}</span>
+                                        <span className="stat-lbl">Avg Temp</span>
                                     </div>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex gap-md mb-lg">
-                                    <button className="btn btn-primary" onClick={handleDownloadReport}>
-                                        📄 Download PDF Report
+                                    <button className="btn-mini" onClick={handleDownloadReport}>
+                                        📄 PDF
                                     </button>
                                 </div>
 
-                                {/* Charts */}
-                                <Charts data={sessionData} />
-
-                                {/* Data Table */}
-                                <DataTable data={sessionData.equipment_data || []} />
-                            </>
+                                {/* Charts & Table Grid */}
+                                <div className="data-grid">
+                                    <div className="data-panel">
+                                        <Charts data={sessionData} compact />
+                                    </div>
+                                    <div className="data-panel">
+                                        <DataTable data={sessionData.equipment_data || []} compact />
+                                    </div>
+                                </div>
+                            </div>
                         ) : (
-                            <div className="empty-state">
-                                <div className="empty-state-icon">📊</div>
-                                <h3>No Data Selected</h3>
-                                <p>Upload a CSV file or select a session from history</p>
+                            <div className="content-center">
+                                <p>No data selected. Upload a file or select from history.</p>
                             </div>
                         )}
                     </>
@@ -198,6 +184,7 @@ function Dashboard() {
                         currentSessionId={currentSession?.id}
                         onSelect={handleSessionSelect}
                         onDelete={handleDeleteSession}
+                        compact
                     />
                 )}
             </div>

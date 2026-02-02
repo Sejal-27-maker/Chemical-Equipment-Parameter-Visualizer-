@@ -1,8 +1,7 @@
-function History({ sessions, currentSessionId, onSelect, onDelete }) {
+function History({ sessions, currentSessionId, onSelect, onDelete, compact }) {
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
-            year: 'numeric',
             month: 'short',
             day: 'numeric',
             hour: '2-digit',
@@ -12,27 +11,79 @@ function History({ sessions, currentSessionId, onSelect, onDelete }) {
 
     if (!sessions || sessions.length === 0) {
         return (
-            <div className="card">
-                <div className="empty-state">
-                    <div className="empty-state-icon">📜</div>
-                    <h3>No Upload History</h3>
-                    <p>Your uploaded sessions will appear here (up to 5 most recent)</p>
-                </div>
+            <div style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--text-muted)',
+                flexDirection: 'column',
+                gap: '0.5rem'
+            }}>
+                <span style={{ fontSize: '2rem' }}>📜</span>
+                <span>No upload history</span>
             </div>
         );
     }
 
+    if (compact) {
+        return (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'auto' }}>
+                {sessions.map((session) => (
+                    <div
+                        key={session.id}
+                        onClick={() => onSelect(session)}
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '0.5rem 0.75rem',
+                            background: currentSessionId === session.id ? 'rgba(13, 148, 136, 0.15)' : 'var(--bg-card)',
+                            border: '1px solid',
+                            borderColor: currentSessionId === session.id ? 'var(--accent-500)' : 'var(--border-color)',
+                            borderRadius: 'var(--radius-sm)',
+                            marginBottom: '0.5rem',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease',
+                        }}
+                    >
+                        <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                                📄 {session.filename}
+                            </div>
+                            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+                                {formatDate(session.uploaded_at)} • {session.total_count} records
+                            </div>
+                        </div>
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(session.id);
+                            }}
+                            style={{
+                                background: 'rgba(239, 68, 68, 0.1)',
+                                border: '1px solid var(--error-500)',
+                                borderRadius: 'var(--radius-sm)',
+                                padding: '0.25rem 0.5rem',
+                                color: 'var(--error-500)',
+                                cursor: 'pointer',
+                                fontSize: '0.7rem',
+                            }}
+                        >
+                            🗑️
+                        </button>
+                    </div>
+                ))}
+            </div>
+        );
+    }
+
+    // Full version
     return (
         <div className="card">
             <div className="card-header">
-                <div>
-                    <h2 className="card-title">Upload History</h2>
-                    <p className="card-subtitle">
-                        Your last {sessions.length} uploaded dataset{sessions.length !== 1 ? 's' : ''}
-                    </p>
-                </div>
+                <h2 className="card-title">Upload History</h2>
             </div>
-
             <div className="history-list">
                 {sessions.map((session) => (
                     <div
@@ -42,45 +93,19 @@ function History({ sessions, currentSessionId, onSelect, onDelete }) {
                     >
                         <div className="history-item-info">
                             <h4>📄 {session.filename}</h4>
-                            <p>
-                                {formatDate(session.uploaded_at)} • {session.total_count} records
-                            </p>
-                            <div className="flex gap-md mt-sm" style={{ flexWrap: 'wrap' }}>
-                                <span className="badge badge-primary">
-                                    Flowrate: {session.avg_flowrate?.toFixed(1)}
-                                </span>
-                                <span className="badge badge-primary">
-                                    Pressure: {session.avg_pressure?.toFixed(1)}
-                                </span>
-                                <span className="badge badge-primary">
-                                    Temp: {session.avg_temperature?.toFixed(1)}
-                                </span>
-                            </div>
+                            <p>{formatDate(session.uploaded_at)} • {session.total_count} records</p>
                         </div>
-                        <div className="history-item-actions">
-                            <button
-                                className="btn btn-danger btn-sm"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onDelete(session.id);
-                                }}
-                            >
-                                🗑️
-                            </button>
-                        </div>
+                        <button
+                            className="btn btn-danger btn-sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(session.id);
+                            }}
+                        >
+                            🗑️
+                        </button>
                     </div>
                 ))}
-            </div>
-
-            <div className="mt-lg" style={{
-                padding: 'var(--spacing-md)',
-                background: 'var(--bg-primary)',
-                borderRadius: 'var(--radius-md)',
-                textAlign: 'center',
-                color: 'var(--text-muted)',
-                fontSize: '0.875rem'
-            }}>
-                💡 Only the last 5 uploads are stored. Older sessions are automatically removed.
             </div>
         </div>
     );

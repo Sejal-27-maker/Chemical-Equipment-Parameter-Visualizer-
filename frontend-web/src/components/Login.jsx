@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../App';
+import { useAuth, useTheme } from '../App';
 import { authAPI } from '../services/api';
 
 function Login() {
@@ -10,6 +10,7 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     const { login } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -30,11 +31,20 @@ function Login() {
 
     return (
         <div className="auth-container">
+            <button
+                onClick={toggleTheme}
+                className="theme-toggle"
+                style={{ position: 'absolute', top: '1rem', right: '1rem' }}
+                title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+                {theme === 'light' ? '🌙' : '☀️'}
+            </button>
+
             <div className="auth-card fade-in">
                 <div className="auth-header">
                     <div className="auth-logo">⚗️</div>
                     <h1 className="auth-title">Welcome Back</h1>
-                    <p className="auth-subtitle">Sign in to Chemical Equipment Visualizer</p>
+                    <p className="auth-subtitle">Sign in to continue</p>
                 </div>
 
                 {error && <div className="alert alert-error">{error}</div>}
